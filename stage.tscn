@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://cfl8c347qrkvy"]
+
+[ext_resource type="Script" uid="uid://bmbahd8m54ndx" path="res://stage.gd" id="1_gx6sy"]
+[ext_resource type="Script" uid="uid://bsvdjmjkiq60i" path="res://path_3d.gd" id="2_16g40"]
+[ext_resource type="PackedScene" uid="uid://dwi17nbjmb23w" path="res://tower.tscn" id="4_16g40"]
+[ext_resource type="PackedScene" uid="uid://qbhlcoh2dnk1" path="res://path_follow_3d.tscn" id="4_gx6sy"]
+[ext_resource type="Script" uid="uid://5pewq1wwwcn4" path="res://base.gd" id="5_16g40"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2dj8p"]
+size = Vector2(20, 20)
+
+[sub_resource type="Curve3D" id="Curve3D_qxx5w"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qxx5w"]
+size = Vector3(1, 1.3231201, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16g40"]
+
+[node name="Stage" type="Node3D" unique_id=738238376]
+script = ExtResource("1_gx6sy")
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=2014022897]
+mesh = SubResource("PlaneMesh_2dj8p")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=594245534]
+transform = Transform3D(1, 0, 0, 0, 0.5777307, 0.81622744, 0, -0.81622744, 0.5777307, -0.8190975, 7.9428706, 9.827008)
+fov = 95.212524
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1799696171]
+transform = Transform3D(1, 0, 0, 0, 0.8480481, 0.52991927, 0, -0.52991927, 0.8480481, 0, 6.981651, 0.34134722)
+
+[node name="Path3D" type="Path3D" parent="." unique_id=502985480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.999666, 0.34658384, -8.67988)
+curve = SubResource("Curve3D_qxx5w")
+script = ExtResource("2_16g40")
+pathfollow3d = ExtResource("4_gx6sy")
+
+[node name="PathFollow3D" parent="Path3D" unique_id=1410069950 instance=ExtResource("4_gx6sy")]
+
+[node name="Timer" type="Timer" parent="." unique_id=648003728]
+autostart = true
+
+[node name="Base" type="Node3D" parent="." unique_id=834794035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.566757, 1.0127349, -8.625721)
+script = ExtResource("5_16g40")
+
+[node name="Area3D" type="Area3D" parent="Base" unique_id=243300965]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Base/Area3D" unique_id=1393248863]
+shape = SubResource("BoxShape3D_qxx5w")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Base/Area3D" unique_id=1272443648]
+mesh = SubResource("BoxMesh_16g40")
+
+[node name="ProgressBar" type="ProgressBar" parent="Base" unique_id=1708862436]
+offset_right = 105.0
+offset_bottom = 27.0
+value = 100.0
+
+[node name="tower" parent="." unique_id=813340625 instance=ExtResource("4_16g40")]
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="area_entered" from="Base/Area3D" to="Base" method="_on_area_3d_area_entered"]
